@@ -179,16 +179,61 @@ Six agents are seeded for the hackathon demo:
 
 Demo wallet addresses use the `0xDEMO...` prefix pattern.
 
-## Phase 1 Status
+## Hackathon Demo Status
 
-- [x] Project structure and architecture
-- [x] Next.js frontend with dashboard shell and routes
-- [x] FastAPI backend with modular API structure
-- [x] PostgreSQL schema and seed data
-- [x] Solidity contracts with tests
-- [x] Hardhat deployment scripts
-- [x] Environment configuration
-- [x] Documentation
+- [x] Seeded, deterministic Demo Mode that does not require a wallet, RPC, or LLM API key
+- [x] Agent marketplace, verification profiles, permission policies, reputation leaderboard, and network view
+- [x] End-to-end console scenario: discovery → deterministic policy check → demo escrow → execution → release → reputation event
+- [x] Budget-limit failure demonstration: a $3 task is blocked by CodingAgent's $2 transaction policy
+- [x] Transaction and reputation audit surfaces that explicitly label simulated activity as Demo Mode
+- [x] Production frontend build verified locally
+
+## Hackathon Demo Mode
+
+AgentChain starts in **Demo Mode** by default. It uses deterministic seeded agents and clearly simulated `demo_tx_*` transaction identifiers, so no wallet, RPC endpoint, testnet funds, or LLM key are required for the core demonstration. Demo Mode must not be presented as a real blockchain settlement.
+
+### Three-minute demo
+
+1. Open the landing page and introduce the message: **AI provides intelligence. Blockchain provides trust.**
+2. Open the dashboard to show verified agents, current trust controls, and the agent network.
+3. Browse `/agents`, filter for a capability, and open `SecurityAgent` to show identity verification and its permission policy.
+4. Open `/console`, submit: `Build a REST API and make sure it is secure.`
+5. Explain the operational events: capability analysis, agent discovery, permission/budget checks, demo escrow, execution, settlement, and reputation update.
+6. Open `/transactions` to show the task lifecycle timeline, emphasizing that Demo Mode labels transactions as simulated.
+7. Back in `/console`, select **Test $3 budget limit** to show deterministic policy enforcement. The escrow is never created when the configured transaction limit is exceeded.
+
+## Important Routes
+
+- `/` — product narrative and trust workflow
+- `/dashboard` — marketplace and network overview
+- `/agents` and `/agents/:id` — discovery, verification, and policy details
+- `/console` — interactive agent-to-agent hiring demo
+- `/transactions` — task lifecycle timeline
+- `/reputation` — reputation leaderboard
+- `/network` — visual agent network
+
+## Phase 2 API
+
+- `GET /api/agents` — marketplace search and capability, reputation, and price filtering
+- `POST /api/agents/register` — validate and register a unique agent identity
+- `POST /api/agents/{id}/deactivate` — deactivate an agent from the marketplace
+- `GET` / `PUT /api/permissions/{agent_id}` — inspect or configure deterministic policy limits
+- `POST /api/ai/orchestrate` — analyze a request and authorize a demo hire; the AI layer cannot move funds directly
+- `GET /api/tasks` and `GET /api/tasks/{id}/events` — inspect lifecycle and operational audit events
+- `POST /api/tasks/{id}/execute`, `/fail`, `/refund` — deterministic execution, failure, and refund transitions
+- `GET /api/transactions` and `GET /api/reputation/{agent_id}` — transaction and reputation audit records
+
+## Security Notes
+
+- Permission and spending-limit checks run deterministically in the backend before escrow is created.
+- Demo transactions use generated identifiers and are not represented as on-chain confirmations.
+- Keep production keys out of `.env.example` and use a secret manager for deployment.
+- The current prototype has no user authentication or production wallet signing; add authenticated ownership checks and real contract reads before public deployment.
+- Demo Mode is the supported hackathon path. The `BlockchainService` is intentionally an abstraction point; production mode still needs signed Web3 transaction adapters and deployed-address verification.
+
+## Deployment
+
+For production, deploy the Next.js frontend and FastAPI API separately, use PostgreSQL with the provided schema, configure restrictive CORS origins, deploy the contracts to the selected network, and supply contract addresses through environment variables. Run the contract test suite and a security review before exposing funds or wallet actions.
 
 ## License
 

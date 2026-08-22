@@ -6,6 +6,7 @@ pragma solidity ^0.8.24;
  * @notice On-chain reputation tracking for autonomous agents.
  */
 contract Reputation {
+    address public immutable admin;
     struct AgentReputation {
         uint256 score;
         uint256 completedTasks;
@@ -19,15 +20,25 @@ contract Reputation {
     event RatingRecorded(address indexed agent, uint8 rating, uint256 newScore);
 
     error InvalidRating();
+    error NotAdmin();
 
-    function recordTaskCompletion(address agent) external {
+    constructor() {
+        admin = msg.sender;
+    }
+
+    modifier onlyAdmin() {
+        if (msg.sender != admin) revert NotAdmin();
+        _;
+    }
+
+    function recordTaskCompletion(address agent) external onlyAdmin {
         AgentReputation storage rep = _reputations[agent];
         rep.completedTasks += 1;
         rep.score = _calculateScore(rep);
         emit TaskCompleted(agent, rep.score);
     }
 
-    function recordRating(address agent, uint8 rating) external {
+    function recordRating(address agent, uint8 rating) external onlyAdmin {
         if (rating < 1 || rating > 5) revert InvalidRating();
 
         AgentReputation storage rep = _reputations[agent];

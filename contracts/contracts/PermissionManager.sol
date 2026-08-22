@@ -6,6 +6,7 @@ pragma solidity ^0.8.24;
  * @notice Programmable spending and action permissions for agents.
  */
 contract PermissionManager {
+    address public immutable admin;
     struct Permissions {
         uint256 spendingLimit;
         uint256 transactionLimit;
@@ -25,12 +26,22 @@ contract PermissionManager {
     error SpendingLimitExceeded();
     error TransactionLimitExceeded();
     error ActionNotAllowed();
+    error NotAdmin();
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    modifier onlyAdmin() {
+        if (msg.sender != admin) revert NotAdmin();
+        _;
+    }
 
     function setPermissions(
         address agent,
         uint256 spendingLimit,
         uint256 transactionLimit
-    ) external {
+    ) external onlyAdmin {
         _permissions[agent] = Permissions({
             spendingLimit: spendingLimit,
             transactionLimit: transactionLimit,
@@ -40,7 +51,7 @@ contract PermissionManager {
         emit PermissionsSet(agent, spendingLimit, transactionLimit);
     }
 
-    function allowAction(address agent, bytes32 action) external {
+    function allowAction(address agent, bytes32 action) external onlyAdmin {
         _allowedActions[agent][action] = true;
         emit ActionAllowed(agent, action);
     }
@@ -58,7 +69,7 @@ contract PermissionManager {
         return true;
     }
 
-    function recordSpending(address agent, uint256 amount) external {
+    function recordSpending(address agent, uint256 amount) external onlyAdmin {
         Permissions storage perms = _permissions[agent];
         if (!perms.isActive) revert PermissionsInactive();
         if (amount > perms.transactionLimit) revert TransactionLimitExceeded();

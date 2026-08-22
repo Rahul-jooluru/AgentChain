@@ -6,6 +6,7 @@ pragma solidity ^0.8.24;
  * @notice On-chain registry for autonomous AI agents with verifiable identity.
  */
 contract AgentRegistry {
+    address public immutable admin;
     struct Agent {
         address wallet;
         address owner;
@@ -27,6 +28,16 @@ contract AgentRegistry {
     error AgentNotFound();
     error NotAgentOwner();
     error AgentInactive();
+    error NotAdmin();
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    modifier onlyAdmin() {
+        if (msg.sender != admin) revert NotAdmin();
+        _;
+    }
 
     modifier onlyOwner(address wallet) {
         if (_agents[wallet].owner != msg.sender) revert NotAgentOwner();
@@ -59,7 +70,7 @@ contract AgentRegistry {
         return _agents[wallet];
     }
 
-    function verifyAgent(address wallet) external {
+    function verifyAgent(address wallet) external onlyAdmin {
         if (_agents[wallet].wallet == address(0)) revert AgentNotFound();
         _agents[wallet].isVerified = true;
         emit AgentVerified(wallet);

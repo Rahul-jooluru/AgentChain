@@ -33,6 +33,11 @@ describe("AgentRegistry", function () {
     expect(registered.isVerified).to.be.true;
   });
 
+  it("should restrict verification to the registry admin", async function () {
+    await registry.connect(owner).registerAgent(agent.address, "TestAgent", "");
+    await expect(registry.connect(other).verifyAgent(agent.address)).to.be.revertedWithCustomError(registry, "NotAdmin");
+  });
+
   it("should deactivate an agent", async function () {
     await registry.connect(owner).registerAgent(agent.address, "TestAgent", "");
     await registry.connect(owner).deactivateAgent(agent.address);
@@ -84,6 +89,10 @@ describe("PermissionManager", function () {
     );
     expect(allowed).to.be.false;
   });
+
+  it("should restrict policy changes to the permission admin", async function () {
+    await expect(permissions.connect(agent).setPermissions(agent.address, 1, 1)).to.be.revertedWithCustomError(permissions, "NotAdmin");
+  });
 });
 
 describe("Escrow", function () {
@@ -119,6 +128,16 @@ describe("Escrow", function () {
     const task = await escrow.getTask(1);
     expect(task.status).to.equal(4); // Refunded
   });
+
+  it("should refund only the requested task amount", async function () {
+    const amount = ethers.parseEther("0.5");
+    await escrow.connect(requester).createTask(provider.address, amount);
+    await escrow.connect(requester).deposit(1, { value: amount });
+    await escrow.connect(requester).createTask(provider.address, amount);
+    await escrow.connect(requester).deposit(2, { value: amount });
+    await escrow.connect(requester).refund(1);
+    expect((await escrow.getTask(2)).status).to.equal(1); // Deposited
+  });
 });
 
 describe("Reputation", function () {
@@ -150,5 +169,10 @@ describe("Reputation", function () {
       reputation,
       "InvalidRating"
     );
+  });
+
+  it("should restrict reputation writes to the reputation admin", async function () {
+    const [, , other] = await ethers.getSigners();
+    await expect(reputation.connect(other).recordTaskCompletion(agent.address)).to.be.revertedWithCustomError(reputation, "NotAdmin");
   });
 });

@@ -26,9 +26,17 @@ CREATE TABLE IF NOT EXISTS agents (
     price           NUMERIC(18,8) NOT NULL DEFAULT 0.00,
     status          VARCHAR(50) NOT NULL DEFAULT 'active',
     is_verified     BOOLEAN NOT NULL DEFAULT FALSE,
+    is_registered   BOOLEAN NOT NULL DEFAULT FALSE,
+    registration_tx VARCHAR(128),
+    metadata_uri    TEXT,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Keep existing local databases compatible when the app is upgraded.
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS is_registered BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS registration_tx VARCHAR(128);
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS metadata_uri TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_agents_status ON agents(status);
 CREATE INDEX IF NOT EXISTS idx_agents_reputation ON agents(reputation_score DESC);

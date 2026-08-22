@@ -82,7 +82,7 @@ contract Escrow {
         if (msg.sender != task.requester) revert InvalidTaskStatus();
 
         task.status = TaskStatus.Refunded;
-        (bool success, ) = task.requester.call{value: address(this).balance}("");
+        (bool success, ) = task.requester.call{value: task.amount}("");
         if (!success) revert TransferFailed();
 
         emit PaymentRefunded(taskId, task.requester, task.amount);

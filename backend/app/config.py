@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     rpc_url: str = "http://127.0.0.1:8545"
     private_key: str = ""
+    demo_mode: bool = True
 
     agent_registry_address: str = ""
     permission_manager_address: str = ""
